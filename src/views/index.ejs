@@ -1,0 +1,229 @@
+<%- include('partials/header', { title: 'URL Shortener - Create Short Links Fast' }) %>
+
+<div class="container">
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Shorten URLs. Track Clicks. Grow Smarter.</h1>
+      <p class="hero-subtitle">Create short, memorable links and gain insights with real-time analytics. Free, fast, and reliable.</p>
+
+      <form id="shorten-form" class="shorten-form" novalidate>
+        <div class="form-group">
+          <label for="originalUrl" class="visually-hidden">Long URL to shorten</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9a9 9 0 009-9m-9 3h18M5 12h14M12 5v14"></path>
+            </svg>
+            <input
+              type="url"
+              id="originalUrl"
+              name="originalUrl"
+              placeholder="Paste your long URL here (https://example.com/very/long/url...)"
+              required
+              autocomplete="url"
+              aria-describedby="url-help"
+            >
+            <span id="url-help" class="visually-hidden">Enter a valid URL starting with http:// or https://</span>
+          </div>
+          <div class="error-message" id="url-error" aria-live="polite"></div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="customSlug" class="visually-hidden">Custom slug (optional)</label>
+            <div class="input-wrapper">
+              <span class="input-prefix"><%= baseUrl %>/</span>
+              <input
+                type="text"
+                id="customSlug"
+                name="customSlug"
+                placeholder="custom-slug"
+                maxlength="20"
+                pattern="[a-zA-Z0-9_-]+"
+                autocomplete="off"
+              >
+            </div>
+            <p class="form-hint">Optional: Create a memorable custom link</p>
+          </div>
+
+          <div class="form-group">
+            <label for="title" class="visually-hidden">Link title (optional)</label>
+            <input
+              type="text"
+              id="title"
+              name="title"
+              placeholder="Title for your link"
+              maxlength="200"
+              autocomplete="off"
+            >
+            <p class="form-hint">Optional: Add a title to identify this link</p>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" id="submit-btn">
+          <span class="btn-text">Shorten URL</span>
+          <span class="btn-loader" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <p class="hero-note">By creating a short link, you agree to our <a href="#terms">Terms of Service</a> and <a href="#privacy">Privacy Policy</a>.</p>
+    </div>
+  </section>
+
+  <!-- Result Section (hidden initially) -->
+  <section id="result-section" class="result-section hidden" aria-live="polite">
+    <div class="result-card">
+      <div class="result-header">
+        <h2>Your Short Link is Ready!</h2>
+        <button class="btn btn-ghost btn-sm" id="create-another">Create Another</button>
+      </div>
+
+      <div class="result-url">
+        <div class="short-url-display">
+          <span class="url-prefix"><%= baseUrl %>/</span>
+          <strong id="short-code"></strong>
+        </div>
+        <div class="result-actions">
+          <button class="btn btn-secondary" id="copy-btn" aria-label="Copy short URL to clipboard">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+            </svg>
+            Copy
+          </button>
+          <a id="qr-download" class="btn btn-secondary" download="qrcode.png" aria-label="Download QR code">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" x2="3"></line>
+            </svg>
+            QR Code
+          </a>
+          <a id="view-stats" class="btn btn-secondary" href="#" aria-label="View analytics">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+            Stats
+          </a>
+        </div>
+      </div>
+
+      <div class="result-meta">
+        <div class="meta-item">
+          <span class="meta-label">Original URL</span>
+          <span class="meta-value" id="original-url-display"></span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Created</span>
+          <span class="meta-value" id="created-date"></span>
+        </div>
+      </div>
+
+      <div id="qr-container" class="qr-container hidden">
+        <img id="qr-image" src="" alt="QR code for short URL">
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features" aria-labelledby="features-heading">
+    <div class="container">
+      <h2 id="features-heading" class="section-title">Why Choose ShortLink?</h2>
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+            </svg>
+          </div>
+          <h3>Lightning Fast</h3>
+          <p>Global CDN ensures your links redirect in milliseconds, anywhere in the world.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+          </div>
+          <h3>Real-time Analytics</h3>
+          <p>Track clicks, geolocation, referrers, devices, and browsers with detailed dashboards.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+              <path d="M8 21h8M12 17v4"></path>
+            </svg>
+          </div>
+          <h3>QR Codes Included</h3>
+          <p>Every short link automatically gets a QR code for easy offline sharing.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <h3>Secure & Reliable</h3>
+          <p>HTTPS enforcement, spam protection, and 99.9% uptime guarantee.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9a9 9 0 009-9m-9 3h18M5 12h14M12 5v14"></path>
+            </svg>
+          </div>
+          <h3>Custom Slugs</h3>
+          <p>Create branded, memorable links with your own custom keywords.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+          </div>
+          <h3>Developer API</h3>
+          <p>RESTful API for programmatic link creation and analytics access.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- API Section -->
+  <section id="api" class="api-section" aria-labelledby="api-heading">
+    <div class="container">
+      <h2 id="api-heading" class="section-title">Developer API</h2>
+      <p class="section-subtitle">Integrate URL shortening into your applications with our simple REST API.</p>
+
+      <div class="api-endpoints">
+        <article class="api-card">
+          <div class="api-method post">POST</div>
+          <div class="api-path">/api/shorten</div>
+          <p class="api-desc">Create a new short URL</p>
+          <pre class="api-example"><code>curl -X POST <%= baseUrl %>/api/shorten \
+  -H "Content-Type: application/json" \
+  -d '{"originalUrl": "https://example.com/very/long/url", "customSlug": "my-link"}'</code></pre>
+        </article>
+
+        <article class="api-card">
+          <div class="api-method get">GET</div>
+          <div class="api-path">/api/stats/:code</div>
+          <p class="api-desc">Get analytics for a short URL</p>
+          <pre class="api-example"><code>curl <%= baseUrl %>/api/stats/abc123</code></pre>
+        </article>
+
+        <article class="api-card">
+          <div class="api-method get">GET</div>
+          <div class="api-path">/api/urls</div>
+          <p class="api-desc">List your created URLs</p>
+          <pre class="api-example"><code>curl <%= baseUrl %>/api/urls</code></pre>
+        </article>
+      </div>
+    </div>
+  </section>
+
+<%- include('partials/footer') %>
