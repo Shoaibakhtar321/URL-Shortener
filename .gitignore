@@ -40,9 +40,6 @@ coverage/
 .DS_Store
 Thumbs.db
 
-# Docker
-docker-compose.override.yml
-
 # Testing
 .nyc_output/
 
