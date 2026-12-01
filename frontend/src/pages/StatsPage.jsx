@@ -54,6 +54,7 @@ import {
 import { Separator } from '../components/ui/separator';
 import { Skeleton } from '../components/ui/skeleton';
 import { cn } from '../lib/cn';
+import API_URL from '../config/api';
 
 // Register Chart.js components
 ChartJS.register(
@@ -310,7 +311,7 @@ export function StatsPage() {
 
     queryFn: async () => {
       const response = await fetch(
-        `/api/stats/${encodeURIComponent(code)}`
+        `${API_URL}/stats/${encodeURIComponent(code)}`
       );
 
       if (!response.ok) {
